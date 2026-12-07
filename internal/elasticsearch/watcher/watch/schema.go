@@ -34,6 +34,10 @@ const watcherJSONDefaultsDescription = " Elasticsearch-injected search-request d
 	" logging-action `level`, and the `lang` and `options.content_type` of a webhook action or `http` input" +
 	" request `body` given as an object with a `source`, do not need to be set explicitly and will not cause spurious diffs."
 
+const watchTriggerDescription = " Schedule shorthand is compared with the form Elasticsearch stores:" +
+	" a single value or object where Elasticsearch stores an array (for example `daily.at = \"00:30\"`)," +
+	" week day and month names, and the order of days, months and times do not cause spurious diffs."
+
 // watchSchema returns the schema for the watch resource without the
 // elasticsearch_connection block; the envelope injects it.
 func watchSchema(_ context.Context) schema.Schema {
@@ -61,9 +65,9 @@ func watchSchema(_ context.Context) schema.Schema {
 				Default:             booldefault.StaticBool(true),
 			},
 			"trigger": schema.StringAttribute{
-				MarkdownDescription: "The trigger that defines when the watch should run.",
+				MarkdownDescription: "The trigger that defines when the watch should run." + watchTriggerDescription,
 				Required:            true,
-				CustomType:          jsontypes.NormalizedType{},
+				CustomType:          watchTriggerType(),
 			},
 			"input": schema.StringAttribute{
 				MarkdownDescription: "The input that defines the input that loads the data for the watch." + watcherJSONDefaultsDescription,
