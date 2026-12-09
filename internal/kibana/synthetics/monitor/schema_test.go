@@ -500,3 +500,28 @@ func TestUnionToInt64(t *testing.T) {
 		})
 	}
 }
+
+func TestToModelV0IDUsesConfigID(t *testing.T) {
+	api := kbapi.SyntheticsMonitor{
+		Type:     new(kbapi.SyntheticsMonitorTypeHttp),
+		Id:       new("my-heartbeat-id"),
+		ConfigId: new("57702855-6830-4876-b08a-09c6958e4509"),
+	}
+
+	model, diags := (&tfModelV0{}).toModelV0(context.Background(), &api, "default")
+	assert.False(t, diags.HasError(), diags)
+	require.NotNil(t, model)
+	assert.Equal(t, types.StringValue("default/57702855-6830-4876-b08a-09c6958e4509"), model.ID)
+}
+
+func TestToModelV0IDFallsBackToID(t *testing.T) {
+	api := kbapi.SyntheticsMonitor{
+		Type: new(kbapi.SyntheticsMonitorTypeHttp),
+		Id:   new("test-id-http"),
+	}
+
+	model, diags := (&tfModelV0{}).toModelV0(context.Background(), &api, "default")
+	assert.False(t, diags.HasError(), diags)
+	require.NotNil(t, model)
+	assert.Equal(t, types.StringValue("default/test-id-http"), model.ID)
+}

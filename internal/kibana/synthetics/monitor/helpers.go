@@ -21,8 +21,18 @@ import (
 	"strconv"
 
 	"github.com/elastic/terraform-provider-elasticstack/generated/kbapi"
+	"github.com/elastic/terraform-provider-elasticstack/internal/utils/typeutils"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
+
+// monitorConfigID returns the monitor's saved-object id, which the get/update/delete routes take.
+// Kibana sets the response `id` to `custom_heartbeat_id` when that is set, so `id` alone is not usable.
+func monitorConfigID(api *kbapi.SyntheticsMonitor) string {
+	if id := typeutils.Deref(api.ConfigId); id != "" {
+		return id
+	}
+	return typeutils.Deref(api.Id)
+}
 
 func int64ToKibanaHTTPAPIsIcmpMonitorFieldsWait(v types.Int64) *kbapi.KibanaHTTPAPIsIcmpMonitorFields_Wait {
 	if v.IsNull() || v.IsUnknown() {

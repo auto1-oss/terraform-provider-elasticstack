@@ -716,7 +716,7 @@ func (v *tfModelV0) toModelV0(ctx context.Context, api *kbapi.SyntheticsMonitor,
 
 	resourceID := clients.CompositeID{
 		ClusterID:  space,
-		ResourceID: typeutils.Deref(api.Id),
+		ResourceID: monitorConfigID(api),
 	}
 
 	alertV0, dg := toTfAlertConfigV0(ctx, api.Alert)

@@ -24,7 +24,6 @@ import (
 	"github.com/elastic/terraform-provider-elasticstack/internal/clients"
 	kibanaoapi "github.com/elastic/terraform-provider-elasticstack/internal/clients/kibanaoapi"
 	"github.com/elastic/terraform-provider-elasticstack/internal/entitycore"
-	"github.com/elastic/terraform-provider-elasticstack/internal/utils/typeutils"
 	"github.com/hashicorp/go-version"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -68,7 +67,7 @@ func createMonitor(
 		return entitycore.KibanaWriteResult[tfModelV0]{}, diags
 	}
 
-	monitorID := typeutils.Deref(result.Id)
+	monitorID := monitorConfigID(result)
 	if monitorID == "" {
 		diags.AddError(
 			fmt.Sprintf("Failed to create Kibana monitor `%s`, space %s", planModel.Name.ValueString(), spaceID),
